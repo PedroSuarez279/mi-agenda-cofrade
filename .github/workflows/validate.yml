@@ -1,0 +1,13 @@
+name: Validate public preview
+on: [push, workflow_dispatch]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check agenda3.js && node --check sw.js
+      - run: |
+          node -e "const s=require('fs').readFileSync('index.html','utf8');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new (require('vm').Script)(m[1]);if(!s.includes('const names=[],colors=[],seed=[];')||s.includes('psuarezsantos.workers.dev'))throw Error('Private configuration')"
